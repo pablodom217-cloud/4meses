@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Pablo & Mateo · 24.12.2026 · Cuatro meses eligiéndonos." />
+  <title>Pablo &amp; Mateo · Cuatro meses</title>
+
+  <!-- Tipografías editoriales elegantes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050811'/%3E%3Cpath d='M32 10 L35.5 28.5 L54 32 L35.5 35.5 L32 54 L28.5 35.5 L10 32 L28.5 28.5 Z' fill='%23b8d6ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-locked">
+  <!-- Lienzo de cielo nocturno con estrellas y partículas luminosas -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- Velos de luz atmosférica -->
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+  <!-- Barra de progreso discreta -->
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Cabecera flotante discreta (visible al abrir el regalo) -->
+  <header class="top-bar" id="topBar" aria-label="Navegación y música">
+    <div class="top-bar__left">
+      <a href="#portada" class="brand-mark" id="brandMark" aria-label="Volver a la portada">
+        <span class="brand-mark__star" aria-hidden="true">✦</span>
+        <span class="brand-mark__text">Pablo &amp; Mateo</span>
+      </a>
+      <span class="chapter-indicator" id="chapterIndicator" aria-live="polite">01 / 07</span>
+    </div>
+
+    <div class="top-bar__right">
+      <!-- Reproductor de música opcional y discreto -->
+      <div class="audio-control" id="audioControl">
+        <button
+          type="button"
+          class="audio-btn"
+          id="audioToggle"
+          aria-pressed="false"
+          aria-label="Reproducir música de ambiente"
+          title="Reproducir o pausar música"
+        >
+          <span class="audio-btn__icon audio-btn__icon--play" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 1.8L10 6L2.5 10.2V1.8Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="audio-btn__icon audio-btn__icon--pause" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <rect x="2.2" y="1.8" width="2.4" height="8.4" rx="0.8" fill="currentColor" />
+              <rect x="7.4" y="1.8" width="2.4" height="8.4" rx="0.8" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="audio-btn__bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <span class="audio-btn__label" id="audioLabel">Música</span>
+        </button>
+      </div>
+
+      <!-- Índice discreto de secciones -->
+      <button
+        type="button"
+        class="index-btn"
+        id="indexToggle"
+        aria-expanded="false"
+        aria-controls="chapterDrawer"
+        aria-label="Abrir índice de capítulos"
+      >
+        <span class="index-btn__dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span class="index-btn__label">Capítulos</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Menú elegante de capítulos -->
+  <nav class="chapter-drawer" id="chapterDrawer" aria-label="Índice de la carta" aria-hidden="true">
+    <div class="chapter-drawer__backdrop" id="drawerBackdrop"></div>
+    <div class="chapter-drawer__panel">
+      <div class="chapter-drawer__header">
+        <p class="chapter-drawer__eyebrow">24 · 12 · 2026</p>
+        <button type="button" class="drawer-close" id="drawerClose" aria-label="Cerrar índice">
+          Cerrar
+        </button>
+      </div>
+      <ol class="chapter-drawer__list">
+        <li><a href="#seccion-1" data-chapter="01"><span>I</span>Antes de empezar...</a></li>
+        <li><a href="#seccion-2" data-chapter="02"><span>II</span>Lo que has cambiado en mí</a></li>
+        <li><a href="#seccion-3" data-chapter="03"><span>III</span>Hay tantas cosas que me gustan de ti...</a></li>
+        <li><a href="#seccion-4" data-chapter="04"><span>IV</span>Todo lo que todavía nos queda</a></li>
+        <li><a href="#seccion-5" data-chapter="05"><span>V</span>Algunas cosas que quiero prometerte</a></li>
+        <li><a href="#seccion-6" data-chapter="06"><span>VI</span>Mi lugar favorito</a></li>
+        <li><a href="#seccion-7" data-chapter="07"><span>VII</span>Una última cosa, mi amor...</a></li>
+      </ol>
+      <p class="chapter-drawer__footnote">Nuestros primeros cuatro meses</p>
+    </div>
+  </nav>
+
+  <!-- Elemento de audio preparado para añadir assets/musica.mp3 -->
+  <audio id="bgMusic" preload="none" loop>
+    <source src="assets/musica.mp3" type="audio/mpeg" />
+    <source src="assets/musica.m4a" type="audio/mp4" />
+    <source src="assets/musica.ogg" type="audio/ogg" />
+  </audio>
+
+  <!-- =========================================================
+       PORTADA
+       ========================================================= -->
+  <section class="cover" id="portada" aria-label="Portada">
+    <div class="cover__inner">
+      <div class="cover__crest cover-animate" style="--delay: 0.15s">
+        <span class="hairline-h" aria-hidden="true"></span>
+        <span class="cover__date">24.12.2026</span>
+        <span class="hairline-h" aria-hidden="true"></span>
+      </div>
+
+      <h1 class="cover__title cover-animate" style="--delay: 0.35s">
+        Pablo <span class="cover__amp">&amp;</span> Mateo
+      </h1>
+
+      <p class="cover__subtitle cover-animate" style="--delay: 0.55s">
+        Cuatro meses eligiéndonos.
+      </p>
+
+      <div class="cover__divider cover-animate" style="--delay: 0.72s" aria-hidden="true">
+        <span class="star-dot">✦</span>
+      </div>
+
+      <blockquote class="cover__quote cover-animate" style="--delay: 0.88s">
+        “Hay personas que llegan a tu vida y, sin darte cuenta, empiezan a formar parte de todos tus planes. Tú eres esa persona para mí.”
+      </blockquote>
+
+      <div class="cover__actions cover-animate" style="--delay: 1.12s">
+        <button type="button" class="open-gift-btn" id="openGiftBtn">
+          <span class="open-gift-btn__glow" aria-hidden="true"></span>
+          <span class="open-gift-btn__text">Abrir mi regalo</span>
+          <span class="open-gift-btn__arrow" aria-hidden="true">↓</span>
+        </button>
+
+        <button type="button" class="cover-audio-hint" id="coverAudioHint" aria-label="Activar música opcional antes de empezar">
+          <span class="cover-audio-hint__dot" aria-hidden="true"></span>
+          <span id="coverAudioText">Añadir música suave (opcional)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CONTENIDO PRINCIPAL — LA CARTA
+       ========================================================= -->
+  <main class="letter" id="carta" aria-hidden="true">
+    <!-- Hilo de luz vertical de entrada -->
+    <div class="entry-thread" aria-hidden="true"></div>
+
+    <!-- =======================================================
+         SECCIÓN 1 — Antes de empezar...
+         ======================================================= -->
+    <section class="chapter chapter--prelude" id="seccion-1" data-chapter="01 / 07">
+      <div class="chapter__container">
+        <header class="chapter__header reveal">
+          <span class="chapter__numeral" aria-hidden="true">I</span>
+          <p class="chapter__kicker">Capítulo primero</p>
+          <h2 class="chapter__title">Antes de empezar...</h2>
+        </header>
+
+        <div class="prose">
+          <p class="prose__lead reveal">
+            Mi niño, si estás leyendo esto, es porque has llegado hasta aquí. Y aunque ya te haya escrito un texto bastante largo por nuestros cuatro meses, todavía hay muchas cosas que quiero decirte.
+          </p>
+
+          <p class="reveal">
+            A veces siento que no existen suficientes palabras para explicar lo que significas para mí. Podría pasarme horas escribiendo sobre ti y seguramente seguiría teniendo cosas que contar.
+          </p>
+
+          <p class="reveal">
+            Así que he querido hacerte este pequeño rincón. Algo que puedas visitar cuando quieras y que te recuerde lo muchísimo que te quiero.
+          </p>
+
+          <!-- Frase interactiva que se revela al pulsar -->
+          <div class="whisper-box reveal">
+            <button type="button" class="whisper-trigger" data-whisper aria-expanded="false">
+              <span class="whisper-trigger__prompt">
+                <span class="whisper-trigger__star" aria-hidden="true">✦</span>
+                Pulsa para leer lo siguiente
+              </span>
+              <span class="whisper-trigger__content">
+                No sé si alguna vez te he explicado de verdad hasta qué punto has llegado a ser importante para mí, pero quiero intentarlo.
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-bridge" aria-hidden="true">
+      <span class="section-bridge__line"></span>
+      <span class="section-bridge__star">✦</span>
+      <span class="section-bridge__line"></span>
+    </div>
+
+    <!-- =======================================================
+         SECCIÓN 2 — Lo que has cambiado en mí
+         ======================================================= -->
+    <section class="chapter chapter--shift" id="seccion-2" data-chapter="02 / 07">
+      <div class="chapter__container">
+        <header class="chapter__header reveal">
+          <span class="chapter__numeral" aria-hidden="true">II</span>
+          <p class="chapter__kicker">Un antes y un después</p>
+          <h2 class="chapter__title">Lo que has cambiado en mí</h2>
+        </header>
+
+        <div class="prose">
+          <p class="reveal">
+            Antes de conocerte, no sabía que podía llegar a sentir algo así por alguien. No quiero decir que mi vida fuera necesariamente mala, pero sí que llevaba bastante tiempo sin sentirme tan feliz, tan ilusionado o con tantas ganas de compartir mi día a día con otra persona.
+          </p>
+
+          <!-- Momento editorial de pausa y luz -->
+          <figure class="turning-point reveal" aria-label="Momento destacado">
+            <span class="turning-point__aura" aria-hidden="true"></span>
+            <p class="turning-point__text">Y entonces llegaste tú.</p>
+          </figure>
+
+          <p class="reveal">
+            Poco a poco empezaste a ocupar un espacio enorme en mi vida. Empecé a tener a alguien a quien contarle cualquier tontería, alguien con quien compartir mis días, mis preocupaciones y también mis ilusiones.
+          </p>
+
+          <p class="reveal">
+            Me encanta saber que estás ahí. Me encanta poder llamarte, escucharte, contarte cosas y sentir que, aunque no estemos físicamente juntos, formas parte de mi día.
+          </p>
+
+          <p class="prose__highlight reveal">
+            Y quizá lo más bonito es que no necesito que ocurra nada extraordinario. Muchas veces me basta con estar contigo, incluso haciendo cada uno nuestras cosas, para sentirme feliz.
+          </p>
+
+          <p class="reveal">
+            No sé si eres consciente de lo mucho que has significado para mí durante estos cuatro meses, pero espero que esta página te ayude a entenderlo un poquito mejor.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-bridge" aria-hidden="true">
+      <span class="section-bridge__line"></span>
+      <span class="section-bridge__star">✦</span>
+      <span class="section-bridge__line"></span>
+    </div>
+
+    <!-- =======================================================
+         SECCIÓN 3 — Hay tantas cosas que me gustan de ti...
+         ======================================================= -->
+    <section class="chapter chapter--admiration" id="seccion-3" data-chapter="03 / 07">
+      <div class="chapter__container">
+        <header class="chapter__header reveal">
+          <span class="chapter__numeral" aria-hidden="true">III</span>
+          <p class="chapter__kicker">Lo que eres para mí</p>
+          <h2 class="chapter__title">Hay tantas cosas que me gustan de ti...</h2>
+        </header>
+
+        <div class="stanzas">
+          <div class="stanza reveal">
+            <span class="stanza__mark" aria-hidden="true">01</span>
+            <p>
+              Me gusta que seas mi niño. Me gusta poder llamarte amor, decirte que te quiero y tener esa confianza contigo que hace que podamos compartir tantas cosas.
+            </p>
+          </div>
+
+          <div class="stanza reveal">
+            <span class="stanza__mark" aria-hidden="true">02</span>
+            <p>
+              Me gusta cuando hablamos durante horas, cuando nos reímos por cualquier tontería y cuando terminamos hablando de cosas que seguramente no tienen ninguna importancia para nadie más.
+            </p>
+          </div>
+
+          <div class="stanza reveal">
+            <span class="stanza__mark" aria-hidden="true">03</span>
+            <p>
+              Me gustan nuestros momentos, incluso esos que parecen insignificantes. Porque al final son precisamente esas pequeñas cosas las que hacen que una relación sea nuestra.
+            </p>
+          </div>
+
+          <div class="stanza reveal">
+            <span class="stanza__mark" aria-hidden="true">04</span>
+            <p>
+              Me gusta tenerte en mi vida y saber que puedo compartir contigo tanto los días buenos como los no tan buenos.
+            </p>
+          </div>
+        </div>
+
+        <div class="prose prose--after-stanzas">
+          <p class="reveal">
+            Y quiero que sepas que no tienes que hacer nada extraordinario para que te quiera. No tienes que estar siempre de buen humor, tener siempre algo interesante que contarme o ser perfecto. Quiero compartir contigo también los días normales, los días aburridos y los días complicados.
+          </p>
+
+          <!-- Revelación interactiva destacada -->
+          <div class="whisper-box whisper-box--featured reveal">
+            <button type="button" class="whisper-trigger whisper-trigger--featured" data-whisper aria-expanded="false">
+              <span class="whisper-trigger__prompt">
+                <span class="whisper-trigger__star" aria-hidden="true">✦</span>
+                Pulsa para descubrir algo que quiero que nunca olvides
+              </span>
+              <span class="whisper-trigger__content">
+                Te quiero a ti, Mateo. No a una versión perfecta de ti.
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-bridge" aria-hidden="true">
+      <span class="section-bridge__line"></span>
+      <span class="section-bridge__star">✦</span>
+      <span class="section-bridge__line"></span>
+    </div>
+
+    <!-- =======================================================
+         SECCIÓN 4 — Todo lo que todavía nos queda
+         ======================================================= -->
+    <section class="chapter chapter--future" id="seccion-4" data-chapter="04 / 07">
+      <div class="chapter__container">
+        <header class="chapter__header reveal">
+          <span class="chapter__numeral" aria-hidden="true">IV</span>
+          <p class="chapter__kicker">Nuestro horizonte</p>
+          <h2 class="chapter__title">Todo lo que todavía nos queda</h2>
+        </header>
+
+        <div class="prose">
+          <p class="prose__lead reveal">
+            Hay algo que pienso muchísimo: todo lo que todavía no hemos vivido.
+          </p>
+        </div>
+
+        <!-- Recorrido editorial luminoso del futuro -->
+        <div class="horizon-flow">
+          <div class="horizon-item reveal">
+            <span class="horizon-item__node" aria-hidden="true"></span>
+            <div class="horizon-item__body">
+              <p>
+                Todavía tenemos pendiente nuestra primera cita. Y no sabes las ganas que tengo de que llegue ese momento.
+              </p>
+              <p>
+                Quiero verte, abrazarte y no tener que despedirme a través de una pantalla. Quiero poder darte un beso sin tener que imaginarlo, cogerte de la mano y mirarte a los ojos cuando te diga que te quiero.
+              </p>
+              <p>
+                Seguramente estaré nerviosísimo. Probablemente me pondré rojo y no sabré ni qué decirte. Pero, sinceramente, me da igual. Quiero vivirlo contigo.
+              </p>
+            </div>
+          </div>
+
+          <div class="horizon-item reveal">
+            <span class="horizon-item__node" aria-hidden="true"></span>
+            <div class="horizon-item__body">
+              <p>
+                También quiero viajar contigo, conocer sitios nuevos, hacer planes improvisados, pasar tardes enteras juntos y descubrir cómo es compartir nuestra vida de una manera mucho más cercana.
+              </p>
+            </div>
+          </div>
+
+          <div class="horizon-item reveal">
+            <span class="horizon-item__node" aria-hidden="true"></span>
+            <div class="horizon-item__body">
+              <p class="horizon-item__interlude">
+                Pero tampoco quiero olvidarme de las cosas sencillas.
+              </p>
+              <p>
+                Quiero poder despertarme y saber que estás a mi lado. Quiero ir a dormir después de haber pasado el día contigo. Quiero que tengamos nuestras pequeñas costumbres, nuestras bromas y nuestros recuerdos.
+              </p>
+              <p>
+                Quiero que algún día podamos mirar atrás y pensar en lo mucho que hemos vivido desde aquel comienzo.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confesión interactiva del futuro -->
+        <div class="prose prose--after-horizon">
+          <div class="whisper-box whisper-box--featured reveal">
+            <button type="button" class="whisper-trigger whisper-trigger--featured" data-whisper aria-expanded="false">
+              <span class="whisper-trigger__prompt">
+                <span class="whisper-trigger__star" aria-hidden="true">✦</span>
+                Pulsa para abrir un sueño que guardo para nosotros
+              </span>
+              <span class="whisper-trigger__content">
+                Y sí, quiero casarme contigo. Quiero poder llamarte marido y que llegue un momento en el que todo eso que ahora imaginamos sea nuestra realidad.
+              </span>
+            </button>
+          </div>
+
+          <p class="reveal">
+            No sé exactamente cómo será nuestro futuro, pero sé que me hace muchísima ilusión imaginarlo contigo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-bridge" aria-hidden="true">
+      <span class="section-bridge__line"></span>
+      <span class="section-bridge__star">✦</span>
+      <span class="section-bridge__line"></span>
+    </div>
+
+    <!-- =======================================================
+         SECCIÓN 5 — Algunas cosas que quiero prometerte
+         ======================================================= -->
+    <section class="chapter chapter--promises" id="seccion-5" data-chapter="05 / 07">
+      <div class="chapter__container">
+        <header class="chapter__header reveal">
+          <span class="chapter__numeral" aria-hidden="true">V</span>
+          <p class="chapter__kicker">Mi palabra para ti</p>
+          <h2 class="chapter__title">Algunas cosas que quiero prometerte</h2>
+        </header>
+
+        <div class="prose">
+          <p class="reveal">
+            No voy a prometerte que todo será perfecto, porque sé que no lo será. Somos dos personas, tenemos nuestros días y seguramente habrá momentos en los que no sepamos entendernos a la primera.
+          </p>
+
+          <p class="prose__intro-list reveal">
+            Pero sí quiero prometerte algunas cosas:
+          </p>
+        </div>
+
+        <div class="promises-meta reveal">
+          <p class="promises-meta__hint">Pulsa cada promesa si quieres encenderla como una estrella</p>
+          <span class="promises-meta__counter" id="promiseCounter" aria-live="polite">0 / 8</span>
+        </div>
+
+        <ul class="promises-list" id="promisesList">
+          <li class="promise-item reveal">
+            <button type="button" class="promise-btn" aria-pressed="false">
+              <span class="promise-btn__star" aria-hidden="true">✦</span>
+              <span class="promise-btn__text">Quiero seguir eligiéndote, incluso cuando tengamos días difíciles.</span>
+            </button>
+          </li>
+          <li class="promise-item reveal">
+            <button type="button" class="promise-btn" aria-pressed="false">
+              <span class="promise-btn__star" aria-hidden="true">✦</span>
+              <span class="promise-btn__text">Quiero escucharte y que nunca sientas que no puedes contarme lo que te pasa.</span>
+            </button>
+          </li>
+          <li class="promise-item reveal">
+            <button type="button" class="promise-btn" aria-pressed="false">
+              <span class="promise-btn__star" aria-hidden="true">✦</span>
+              <span class="promise-btn__text">Quiero aprender a quererte cada vez mejor.</span>
+            </button>
+          </li>
+          <li class="promise-item reveal">
+            <button type="button" class="promise-btn" aria-pressed="false">
+              <span class="promise-btn__star" aria-hidden="true">✦</span>
+              <span class="promise-btn__text">Quiero celebrar tus logros como si fueran míos.</span>
+            </button>
+          </li>
+          <li class="promise-item reveal">
+            <button type="button" class="promise-btn" aria-pressed="false">
+              <span class="promise-btn__star" aria-hidden="true">✦</span>
+              <span class="promise-btn__text">Quiero apoyarte en tus proyectos y verte conseguir todo aquello que deseas.</span>
+            </button>
+          </li>
+          <li class="promise-item reveal">
+            <button type="button" class="promise-btn" aria-pressed="false">
+              <span class="promise-btn__star" aria-hidden="true">✦</span>
+              <span class="promise-btn__text">Quiero que podamos hablar de lo que nos molesta sin miedo a dejar de entendernos.</span>
+            </button>
+          </li>
+          <li class="promise-item reveal">
+            <button type="button" class="promise-btn" aria-pressed="false">
+              <span class="promise-btn__star" aria-hidden="true">✦</span>
+              <span class="promise-btn__text">Quiero seguir teniendo detalles contigo, incluso cuando hayan pasado muchos meses o años.</span>
+            </button>
+          </li>
+          <li class="promise-item reveal">
+            <button type="button" class="promise-btn" aria-pressed="false">
+              <span class="promise-btn__star" aria-hidden="true">✦</span>
+              <span class="promise-btn__text">Quiero que nunca dejemos de tener ilusión por nosotros.</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="prose prose--after-promises">
+          <p class="prose__highlight reveal">
+            Y, sobre todo, quiero que seas feliz conmigo. Que sientas que tienes a alguien a tu lado que te quiere, te respeta y quiere construir algo bonito contigo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-bridge" aria-hidden="true">
+      <span class="section-bridge__line"></span>
+      <span class="section-bridge__star">✦</span>
+      <span class="section-bridge__line"></span>
+    </div>
+
+    <!-- =======================================================
+         SECCIÓN 6 — Mi lugar favorito
+         ======================================================= -->
+    <section class="chapter chapter--sanctuary" id="seccion-6" data-chapter="06 / 07">
+      <div class="chapter__container">
+        <!-- Ilustración minimalista de dos puntos de luz unidos a distancia -->
+        <div class="distance-constellation reveal" aria-hidden="true">
+          <svg viewBox="0 0 360 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="arcGrad" x1="48" y1="62" x2="312" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9ec5fe" stop-opacity="0.2" />
+                <stop offset="50%" stop-color="#e3f0ff" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#9ec5fe" stop-opacity="0.2" />
+              </linearGradient>
+              <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="40%" stop-color="#9ec5fe" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#9ec5fe" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <path
+              class="distance-arc"
+              d="M48 62 Q180 6 312 62"
+              stroke="url(#arcGrad)"
+              stroke-width="1"
+              stroke-dasharray="3 5"
+            />
+            <path
+              class="distance-arc-pulse"
+              d="M48 62 Q180 6 312 62"
+              stroke="#dbeafe"
+              stroke-width="1.2"
+              stroke-linecap="round"
+            />
+            <circle cx="48" cy="62" r="16" fill="url(#starGlow)" class="star-halo" />
+            <circle cx="48" cy="62" r="2.8" fill="#f3f8ff" />
+            <circle cx="312" cy="62" r="16" fill="url(#starGlow)" class="star-halo star-halo--delay" />
+            <circle cx="312" cy="62" r="2.8" fill="#f3f8ff" />
+          </svg>
+        </div>
+
+        <header class="chapter__header reveal">
+          <span class="chapter__numeral" aria-hidden="true">VI</span>
+          <p class="chapter__kicker">Incluso a distancia</p>
+          <h2 class="chapter__title">Mi lugar favorito</h2>
+        </header>
+
+        <div class="prose prose--centered">
+          <p class="sanctuary-quote reveal">
+            Si tuviera que elegir un lugar en el que estar, probablemente te elegiría a ti.
+          </p>
+
+          <p class="reveal">
+            Y no me refiero a un sitio concreto. Me refiero a esas llamadas que se alargan, a los momentos en los que nos contamos cualquier cosa y a esa sensación de estar acompañado incluso cuando estamos lejos.
+          </p>
+
+          <p class="reveal">
+            Ojalá la distancia deje de ser algo que tengamos que tener tan presente. Ojalá llegue el día en el que podamos vernos siempre que queramos y no tengamos que contar los días para volver a estar juntos.
+          </p>
+
+          <p class="prose__beat reveal">
+            Hasta entonces, quiero seguir construyendo esto contigo.
+          </p>
+
+          <p class="reveal">
+            Porque, aunque todavía nos falten muchos abrazos, besos y momentos por vivir, ya tengo muchísimos motivos para sentirme afortunado.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-bridge" aria-hidden="true">
+      <span class="section-bridge__line"></span>
+      <span class="section-bridge__star">✦</span>
+      <span class="section-bridge__line"></span>
+    </div>
+
+    <!-- =======================================================
+         SECCIÓN 7 — Una última cosa, mi amor...
+         ======================================================= -->
+    <section class="chapter chapter--closing" id="seccion-7" data-chapter="07 / 07">
+      <div class="chapter__container">
+        <header class="chapter__header reveal">
+          <span class="chapter__numeral" aria-hidden="true">VII</span>
+          <p class="chapter__kicker">Para terminar esta carta</p>
+          <h2 class="chapter__title">Una última cosa, mi amor...</h2>
+        </header>
+
+        <div class="prose">
+          <p class="reveal">
+            No quiero que pienses que tienes que devolverme cada cosa bonita que hago por ti, ni que tienes que encontrar siempre las palabras perfectas para demostrarme que me quieres.
+          </p>
+
+          <p class="reveal">
+            No quiero que nuestra relación se convierta en una competición de quién hace más o quién quiere más. Quiero que seamos nosotros, que disfrutemos de lo que tenemos y que sigamos cuidándolo.
+          </p>
+
+          <p class="reveal">
+            A veces puedo ser un poco intenso, lo sé. Me gusta pasar tiempo contigo, me cuesta conformarme cuando se trata de ti y siempre encuentro alguna excusa para querer hablar un ratito más.
+          </p>
+
+          <p class="prose__beat reveal">
+            Pero es que me haces muchísima ilusión.
+          </p>
+
+          <p class="reveal">
+            Quiero seguir conociéndote, seguir descubriendo partes de ti y seguir enamorándome de esas pequeñas cosas que hacen que seas tú.
+          </p>
+
+          <p class="reveal">
+            Gracias por estos cuatro meses, por los momentos que hemos compartido y por haber llegado a mi vida.
+          </p>
+
+          <p class="reveal">
+            No sé cuántas páginas podría escribirte, cuántas webs podría hacerte o cuántas veces podría repetirte que te quiero. Pero espero que nunca te canses de escucharlo.
+          </p>
+
+          <p class="closing-declaration reveal">
+            <strong>Te quiero muchísimo, mi príncipe. Y si tuviera que volver a elegir, volvería a elegirte a ti.</strong>
+          </p>
+
+          <footer class="signature reveal">
+            <p class="signature__salutation">Con todo mi amor,</p>
+            <p class="signature__name"><strong>Tu Pablo.</strong> <span class="signature__heart" aria-label="corazón azul">🩵</span></p>
+            <p class="signature__date">24.12.2026 · Nuestros primeros cuatro meses.</p>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         CIERRE ESPECIAL
+         ======================================================= -->
+    <section class="finale" id="cierre" aria-label="Cierre especial">
+      <div class="finale__glow" aria-hidden="true"></div>
+      <div class="finale__inner" id="finaleInner">
+        <div class="finale__constellation" aria-hidden="true">
+          <span class="finale__spark finale__spark--1">✦</span>
+          <span class="finale__spark finale__spark--2">·</span>
+          <span class="finale__spark finale__spark--3">✦</span>
+          <span class="finale__spark finale__spark--4">·</span>
+          <span class="finale__spark finale__spark--5">✦</span>
+        </div>
+
+        <p class="finale__phrase" id="finalePhrase">Te quiero, mi niño</p>
+
+        <div class="finale__line" aria-hidden="true"></div>
+
+        <div class="finale__actions">
+          <button type="button" class="finale-btn" id="sparkleAgainBtn">
+            <span aria-hidden="true">✦</span>
+            <span>Encender otra estrella</span>
+          </button>
+          <button type="button" class="finale-btn finale-btn--ghost" id="backToTopBtn">
+            Volver al principio
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

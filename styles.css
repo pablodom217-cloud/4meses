@@ -1,0 +1,1614 @@
+/* ==========================================================================
+   Pablo & Mateo — 24.12.2026
+   Estética editorial nocturna · Azul noche, azul pastel y luz estelar
+   ========================================================================== */
+
+:root {
+  /* Paleta nocturna */
+  --bg-deep: #040710;
+  --bg-night: #070d1c;
+  --bg-elevated: rgba(13, 23, 44, 0.56);
+  --bg-glass: rgba(8, 15, 30, 0.72);
+
+  /* Textos */
+  --text-bright: #f4f8ff;
+  --text-primary: #d8e3f4;
+  --text-secondary: #9ab0cf;
+  --text-muted: #6e85a8;
+
+  /* Acentos azul claro / pastel */
+  --blue-ice: #dcebff;
+  --blue-pastel: #a9ceff;
+  --blue-soft: #78aef8;
+  --blue-glow: rgba(134, 183, 254, 0.22);
+  --border-subtle: rgba(169, 206, 255, 0.14);
+  --border-soft: rgba(169, 206, 255, 0.28);
+
+  /* Tipografía */
+  --font-serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Ritmo y dimensiones */
+  --measure: 640px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Zonas seguras (iPhone notch / barra inferior) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Reset limpio */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100svh;
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(28, 56, 108, 0.34) 0%, rgba(7, 13, 28, 0) 62%),
+    radial-gradient(80% 60% at 85% 35%, rgba(62, 106, 178, 0.14) 0%, rgba(4, 7, 16, 0) 65%),
+    radial-gradient(70% 50% at 15% 70%, rgba(84, 132, 208, 0.1) 0%, rgba(4, 7, 16, 0) 65%),
+    linear-gradient(180deg, #040710 0%, #060c1a 38%, #081124 72%, #040710 100%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  line-height: 1.85;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Estado inicial antes de abrir el regalo: la carta permanece oculta sin cortar la portada en pantallas pequeñas */
+
+::selection {
+  background: rgba(158, 197, 254, 0.28);
+  color: var(--text-bright);
+}
+
+button,
+a {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 1.5px solid var(--blue-pastel);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   Fondo estelar y velos atmosféricos
+   ========================================================================== */
+
+#starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ambient-glow {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.45;
+  will-change: transform;
+}
+
+.ambient-glow--top {
+  top: -18vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(820px, 120vw);
+  height: 44vh;
+  background: radial-gradient(circle, rgba(114, 168, 245, 0.22) 0%, rgba(114, 168, 245, 0) 70%);
+}
+
+.ambient-glow--bottom {
+  bottom: -22vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 115vw);
+  height: 40vh;
+  background: radial-gradient(circle, rgba(169, 206, 255, 0.14) 0%, rgba(169, 206, 255, 0) 72%);
+}
+
+/* ==========================================================================
+   Barra de progreso discreta
+   ========================================================================== */
+
+.progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(169, 206, 255, 0.08);
+  z-index: 60;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-editorial);
+}
+
+body.is-opened .progress-track {
+  opacity: 1;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(120, 174, 248, 0.65), var(--blue-ice));
+  box-shadow: 0 0 12px rgba(169, 206, 255, 0.65);
+  transition: width 0.12s linear;
+}
+
+/* ==========================================================================
+   Cabecera flotante minimalista
+   ========================================================================== */
+
+.top-bar {
+  position: fixed;
+  top: calc(10px + var(--safe-top));
+  left: 50%;
+  transform: translate(-50%, -18px);
+  width: min(calc(100% - 28px), 920px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 10px 18px;
+  border-radius: 999px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.7s var(--ease-editorial),
+    transform 0.7s var(--ease-editorial),
+    border-color 0.3s ease;
+}
+
+.top-bar.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.top-bar__left,
+.top-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-bright);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.brand-mark__star {
+  font-size: 0.7rem;
+  color: var(--blue-pastel);
+  opacity: 0.85;
+}
+
+.chapter-indicator {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+  padding-left: 12px;
+  border-left: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+/* Reproductor de música discreto */
+.audio-btn,
+.index-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(169, 206, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.25s var(--ease-editorial);
+}
+
+.audio-btn:hover,
+.index-btn:hover {
+  background: rgba(169, 206, 255, 0.12);
+  border-color: var(--border-soft);
+  color: var(--text-bright);
+}
+
+.audio-btn:active,
+.index-btn:active {
+  transform: scale(0.97);
+}
+
+.audio-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue-pastel);
+}
+
+.audio-btn__icon--pause {
+  display: none;
+}
+
+.audio-btn.is-playing {
+  background: rgba(134, 183, 254, 0.14);
+  border-color: rgba(169, 206, 255, 0.38);
+  color: var(--text-bright);
+}
+
+.audio-btn.is-playing .audio-btn__icon--play {
+  display: none;
+}
+
+.audio-btn.is-playing .audio-btn__icon--pause {
+  display: inline-flex;
+}
+
+.audio-btn__bars {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.audio-btn.is-playing .audio-btn__bars {
+  display: inline-flex;
+}
+
+.audio-btn__bars span {
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--blue-pastel);
+  animation: eqPulse 1.3s ease-in-out infinite;
+}
+
+.audio-btn__bars span:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.audio-btn__bars span:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+@keyframes eqPulse {
+  0%, 100% { height: 3px; opacity: 0.5; }
+  50% { height: 11px; opacity: 1; }
+}
+
+.index-btn__dots {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.index-btn__dots span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--blue-pastel);
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   Cajón de índice de capítulos
+   ========================================================================== */
+
+.chapter-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-editorial);
+}
+
+.chapter-drawer.is-open {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.chapter-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 6, 14, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.chapter-drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(390px, 100%);
+  height: 100%;
+  padding: calc(28px + var(--safe-top)) 28px calc(28px + var(--safe-bottom));
+  background: linear-gradient(180deg, rgba(10, 18, 36, 0.97) 0%, rgba(5, 9, 20, 0.98) 100%);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(28px);
+  transition: transform 0.5s var(--ease-editorial);
+}
+
+.chapter-drawer.is-open .chapter-drawer__panel {
+  transform: translateX(0);
+}
+
+.chapter-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chapter-drawer__eyebrow {
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  color: var(--blue-pastel);
+}
+
+.drawer-close {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.drawer-close:hover {
+  border-color: var(--border-soft);
+  color: var(--text-bright);
+}
+
+.chapter-drawer__list {
+  list-style: none;
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.chapter-drawer__list a {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 13px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  line-height: 1.3;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-editorial);
+}
+
+.chapter-drawer__list a span {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--blue-pastel);
+  opacity: 0.7;
+  min-width: 24px;
+}
+
+.chapter-drawer__list a:hover {
+  background: rgba(169, 206, 255, 0.08);
+  color: var(--text-bright);
+  transform: translateX(4px);
+}
+
+.chapter-drawer__footnote {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   PORTADA — Experiencia inicial cinematográfica
+   ========================================================================== */
+
+.cover {
+  position: relative;
+  z-index: 10;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(48px + var(--safe-top)) 24px calc(48px + var(--safe-bottom));
+  text-align: center;
+}
+
+.cover__inner {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cover-animate {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: coverFadeUp 1.15s var(--ease-editorial) forwards;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes coverFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cover__crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.hairline-h {
+  width: clamp(28px, 6vw, 56px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(169, 206, 255, 0.55), transparent);
+}
+
+.cover__date {
+  font-size: 0.8rem;
+  letter-spacing: 0.34em;
+  color: var(--blue-pastel);
+  font-weight: 400;
+  padding-left: 0.34em;
+}
+
+.cover__title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.85rem, 9.6vw, 6.2rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+  color: var(--text-bright);
+  background: linear-gradient(180deg, #ffffff 0%, #dcebff 70%, #a9ceff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 12px 45px rgba(120, 174, 248, 0.16);
+}
+
+.cover__amp {
+  font-style: italic;
+  font-weight: 300;
+  padding: 0 0.06em;
+  opacity: 0.9;
+}
+
+.cover__subtitle {
+  margin-top: 18px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+  font-weight: 400;
+  color: var(--blue-ice);
+  letter-spacing: 0.03em;
+}
+
+.cover__divider {
+  margin: clamp(26px, 4.5vh, 40px) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  position: relative;
+}
+
+.cover__divider::before,
+.cover__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(169, 206, 255, 0.35), transparent);
+}
+
+.star-dot {
+  font-size: 0.75rem;
+  color: var(--blue-pastel);
+  padding: 0 14px;
+  opacity: 0.85;
+}
+
+.cover__quote {
+  max-width: 560px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.22rem, 2.8vw, 1.54rem);
+  font-weight: 300;
+  line-height: 1.62;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+
+.cover__actions {
+  margin-top: clamp(34px, 5.5vh, 52px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Botón principal "Abrir mi regalo" */
+.open-gift-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 15px 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 217, 255, 0.42);
+  background: linear-gradient(135deg, rgba(134, 183, 254, 0.16) 0%, rgba(15, 29, 58, 0.65) 100%);
+  color: var(--text-bright);
+  font-size: 0.94rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 0 34px rgba(120, 174, 248, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition:
+    transform 0.4s var(--ease-editorial),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    background 0.4s ease;
+}
+
+.open-gift-btn__glow {
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(216, 236, 255, 0.24) 48%,
+    transparent 76%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.9s var(--ease-editorial);
+}
+
+.open-gift-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(216, 236, 255, 0.72);
+  box-shadow:
+    0 10px 40px rgba(120, 174, 248, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.open-gift-btn:hover .open-gift-btn__glow {
+  transform: translateX(110%);
+}
+
+.open-gift-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.open-gift-btn__arrow {
+  display: inline-block;
+  font-size: 1rem;
+  color: var(--blue-pastel);
+  transition: transform 0.35s var(--ease-editorial);
+}
+
+.open-gift-btn:hover .open-gift-btn__arrow {
+  transform: translateY(3px);
+}
+
+.cover-audio-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 8px 14px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.cover-audio-hint:hover,
+.cover-audio-hint.is-playing {
+  color: var(--blue-ice);
+}
+
+.cover-audio-hint__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue-pastel);
+  opacity: 0.55;
+  transition: opacity 0.3s ease, box-shadow 0.3s ease;
+}
+
+.cover-audio-hint.is-playing .cover-audio-hint__dot {
+  opacity: 1;
+  box-shadow: 0 0 10px var(--blue-pastel);
+}
+
+/* ==========================================================================
+   CUERPO DE LA CARTA
+   ========================================================================== */
+
+.letter {
+  display: none;
+  position: relative;
+  z-index: 10;
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
+  transition:
+    opacity 1.05s var(--ease-editorial),
+    transform 1.05s var(--ease-editorial);
+}
+
+body.is-mounting .letter {
+  display: block;
+}
+
+body.is-opened .letter {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.entry-thread {
+  width: 1px;
+  height: clamp(72px, 12vh, 120px);
+  margin: 0 auto;
+  background: linear-gradient(180deg, rgba(169, 206, 255, 0) 0%, rgba(169, 206, 255, 0.5) 55%, rgba(169, 206, 255, 0) 100%);
+}
+
+/* Secciones / Capítulos */
+.chapter {
+  position: relative;
+  padding: clamp(76px, 12vh, 132px) 24px;
+}
+
+.chapter__container {
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.chapter__header {
+  position: relative;
+  margin-bottom: clamp(40px, 6.5vh, 62px);
+}
+
+.chapter__numeral {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: clamp(3.4rem, 9vw, 5.2rem);
+  font-weight: 300;
+  line-height: 0.85;
+  color: rgba(169, 206, 255, 0.14);
+  margin-bottom: -14px;
+  user-select: none;
+}
+
+.chapter__kicker {
+  font-size: 0.74rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--blue-pastel);
+  opacity: 0.88;
+  margin-bottom: 12px;
+}
+
+.chapter__title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.15rem, 6vw, 3.35rem);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: 0.005em;
+  color: var(--text-bright);
+}
+
+/* Prosa editorial cómoda */
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3.4vh, 32px);
+}
+
+.prose p {
+  font-size: clamp(1.04rem, 2.2vw, 1.14rem);
+  line-height: 1.92;
+  color: var(--text-primary);
+  font-weight: 300;
+}
+
+.prose__lead {
+  font-size: clamp(1.12rem, 2.5vw, 1.24rem) !important;
+  color: var(--text-bright) !important;
+  line-height: 1.84 !important;
+}
+
+.prose__highlight {
+  padding-left: 22px;
+  border-left: 1.5px solid rgba(169, 206, 255, 0.48);
+  color: var(--blue-ice) !important;
+  font-family: var(--font-serif);
+  font-size: clamp(1.32rem, 3.1vw, 1.56rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.62 !important;
+  margin: 8px 0;
+}
+
+.prose__beat {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.42rem, 3.4vw, 1.8rem) !important;
+  color: var(--blue-ice) !important;
+  line-height: 1.45 !important;
+  padding: 6px 0;
+}
+
+.prose__intro-list {
+  color: var(--blue-ice) !important;
+  font-weight: 400 !important;
+}
+
+/* Separador sutil entre secciones */
+.section-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: min(220px, 60vw);
+  margin: 0 auto;
+  opacity: 0.55;
+}
+
+.section-bridge__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(169, 206, 255, 0.45), transparent);
+}
+
+.section-bridge__star {
+  font-size: 0.65rem;
+  color: var(--blue-pastel);
+}
+
+/* ==========================================================================
+   Detalles interactivos — Frases que se revelan al pulsar
+   ========================================================================== */
+
+.whisper-box {
+  margin-top: 10px;
+}
+
+.whisper-trigger {
+  width: 100%;
+  text-align: left;
+  position: relative;
+  display: block;
+  padding: 24px 26px;
+  border-radius: 16px;
+  border: 1px dashed rgba(169, 206, 255, 0.34);
+  background: linear-gradient(135deg, rgba(134, 183, 254, 0.06) 0%, rgba(9, 17, 36, 0.42) 100%);
+  cursor: pointer;
+  transition:
+    border-color 0.45s ease,
+    background 0.55s ease,
+    box-shadow 0.55s ease,
+    transform 0.35s var(--ease-editorial);
+}
+
+.whisper-trigger:hover {
+  border-color: rgba(186, 217, 255, 0.6);
+  background: linear-gradient(135deg, rgba(134, 183, 254, 0.11) 0%, rgba(12, 22, 46, 0.54) 100%);
+  box-shadow: 0 8px 34px rgba(120, 174, 248, 0.12);
+}
+
+.whisper-trigger:active {
+  transform: scale(0.992);
+}
+
+.whisper-trigger__prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  color: var(--blue-pastel);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.whisper-trigger__star {
+  font-size: 0.72rem;
+  animation: gentleTwinkle 2.8s ease-in-out infinite;
+}
+
+@keyframes gentleTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.whisper-trigger__content {
+  display: block;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(10px);
+  font-size: clamp(1.06rem, 2.3vw, 1.16rem);
+  line-height: 1.85;
+  color: var(--text-bright);
+  transition:
+    max-height 0.85s var(--ease-editorial),
+    opacity 0.75s var(--ease-editorial),
+    transform 0.75s var(--ease-editorial),
+    margin-top 0.5s var(--ease-editorial);
+}
+
+.whisper-trigger.is-revealed {
+  border-style: solid;
+  border-color: rgba(169, 206, 255, 0.34);
+  background: linear-gradient(135deg, rgba(134, 183, 254, 0.11) 0%, rgba(10, 19, 38, 0.58) 100%);
+  box-shadow: 0 0 42px rgba(120, 174, 248, 0.12);
+  cursor: default;
+}
+
+.whisper-trigger.is-revealed .whisper-trigger__prompt {
+  opacity: 0.52;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.whisper-trigger.is-revealed .whisper-trigger__content {
+  max-height: 600px;
+  opacity: 1;
+  transform: translateY(0);
+  margin-top: 12px;
+}
+
+/* Variante destacada para confesiones emocionales */
+.whisper-trigger--featured {
+  text-align: center;
+  padding: 30px 28px;
+}
+
+.whisper-trigger--featured .whisper-trigger__prompt {
+  justify-content: center;
+}
+
+.whisper-trigger--featured .whisper-trigger__content {
+  font-family: var(--font-serif);
+  font-size: clamp(1.42rem, 3.6vw, 1.85rem);
+  font-weight: 400;
+  line-height: 1.48;
+  color: var(--text-bright);
+}
+
+/* ==========================================================================
+   SECCIÓN 2 — Punto de inflexión ("Y entonces llegaste tú.")
+   ========================================================================== */
+
+.turning-point {
+  position: relative;
+  margin: clamp(22px, 4.5vh, 42px) 0;
+  padding: clamp(36px, 6vh, 56px) 20px;
+  text-align: center;
+}
+
+.turning-point::before,
+.turning-point::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, rgba(169, 206, 255, 0.55), transparent);
+}
+
+.turning-point::before {
+  margin-bottom: 28px;
+}
+
+.turning-point::after {
+  margin-top: 28px;
+}
+
+.turning-point__aura {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 280px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(134, 183, 254, 0.22) 0%, rgba(134, 183, 254, 0) 72%);
+  pointer-events: none;
+}
+
+.turning-point__text {
+  position: relative;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2rem, 5.5vw, 3rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  color: var(--text-bright) !important;
+  letter-spacing: 0.015em;
+}
+
+/* ==========================================================================
+   SECCIÓN 3 — Estrofas editoriales limpias (sin tarjetas repetitivas)
+   ========================================================================== */
+
+.stanzas {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-bottom: 42px;
+}
+
+.stanza {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 18px;
+  align-items: baseline;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(169, 206, 255, 0.1);
+}
+
+.stanza:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.stanza__mark {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--blue-pastel);
+  opacity: 0.72;
+}
+
+.stanza p {
+  font-size: clamp(1.04rem, 2.2vw, 1.14rem);
+  line-height: 1.9;
+  color: var(--text-primary);
+}
+
+.prose--after-stanzas {
+  margin-top: 12px;
+}
+
+/* ==========================================================================
+   SECCIÓN 4 — Recorrido luminoso del futuro
+   ========================================================================== */
+
+.horizon-flow {
+  position: relative;
+  margin: 42px 0 40px;
+  padding-left: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.horizon-flow::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 5px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(169, 206, 255, 0.05) 0%,
+    rgba(169, 206, 255, 0.42) 15%,
+    rgba(169, 206, 255, 0.42) 85%,
+    rgba(169, 206, 255, 0.05) 100%
+  );
+}
+
+.horizon-item {
+  position: relative;
+}
+
+.horizon-item__node {
+  position: absolute;
+  left: -34px;
+  top: 11px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  border: 1.5px solid var(--blue-pastel);
+  box-shadow: 0 0 14px rgba(169, 206, 255, 0.6);
+}
+
+.horizon-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.horizon-item__body p {
+  font-size: clamp(1.04rem, 2.2vw, 1.14rem);
+  line-height: 1.9;
+  color: var(--text-primary);
+}
+
+.horizon-item__interlude {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.36rem, 3.2vw, 1.65rem) !important;
+  color: var(--blue-ice) !important;
+  line-height: 1.45 !important;
+}
+
+.prose--after-horizon {
+  gap: 32px;
+}
+
+/* ==========================================================================
+   SECCIÓN 5 — Constelación interactiva de promesas
+   ========================================================================== */
+
+.promises-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 34px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.promises-meta__hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.promises-meta__counter {
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  color: var(--blue-pastel);
+  white-space: nowrap;
+}
+
+.promises-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.promise-item {
+  border-bottom: 1px solid rgba(169, 206, 255, 0.1);
+}
+
+.promise-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 16px;
+  align-items: baseline;
+  text-align: left;
+  padding: 20px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background 0.4s ease,
+    transform 0.3s var(--ease-editorial);
+}
+
+.promise-btn:hover {
+  background: rgba(169, 206, 255, 0.05);
+}
+
+.promise-btn__star {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  transition:
+    color 0.45s ease,
+    text-shadow 0.45s ease,
+    transform 0.45s var(--ease-editorial);
+}
+
+.promise-btn__text {
+  font-size: clamp(1.02rem, 2.2vw, 1.12rem);
+  line-height: 1.78;
+  color: var(--text-primary);
+  transition: color 0.4s ease;
+}
+
+.promise-btn.is-lit {
+  background: linear-gradient(90deg, rgba(134, 183, 254, 0.11) 0%, rgba(134, 183, 254, 0.02) 100%);
+}
+
+.promise-btn.is-lit .promise-btn__star {
+  color: var(--blue-ice);
+  text-shadow: 0 0 14px rgba(169, 206, 255, 0.95);
+  transform: scale(1.25) rotate(18deg);
+}
+
+.promise-btn.is-lit .promise-btn__text {
+  color: var(--text-bright);
+}
+
+.prose--after-promises {
+  margin-top: 40px;
+}
+
+/* ==========================================================================
+   SECCIÓN 6 — Mi lugar favorito (Constelación de distancia)
+   ========================================================================== */
+
+.chapter--sanctuary .chapter__header {
+  text-align: center;
+}
+
+.distance-constellation {
+  width: min(360px, 86vw);
+  margin: 0 auto 24px;
+}
+
+.distance-constellation svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.distance-arc-pulse {
+  stroke-dasharray: 42 320;
+  stroke-dashoffset: 362;
+  opacity: 0.85;
+  animation: arcTravel 4.8s ease-in-out infinite;
+}
+
+@keyframes arcTravel {
+  0% { stroke-dashoffset: 362; opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { stroke-dashoffset: -42; opacity: 0; }
+}
+
+.star-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: haloBreath 3.6s ease-in-out infinite;
+}
+
+.star-halo--delay {
+  animation-delay: 1.8s;
+}
+
+@keyframes haloBreath {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.16); }
+}
+
+.prose--centered {
+  text-align: center;
+  align-items: center;
+}
+
+.prose--centered p {
+  max-width: 58ch;
+}
+
+.sanctuary-quote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 4vw, 2.15rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.42 !important;
+  color: var(--text-bright) !important;
+  margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   SECCIÓN 7 — Cierre de la carta y firma
+   ========================================================================== */
+
+.closing-declaration {
+  margin-top: 12px;
+  padding: 28px 26px;
+  border-top: 1px solid rgba(169, 206, 255, 0.22);
+  border-bottom: 1px solid rgba(169, 206, 255, 0.22);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: clamp(1.42rem, 3.6vw, 1.88rem) !important;
+  line-height: 1.48 !important;
+  color: var(--text-bright) !important;
+}
+
+.closing-declaration strong {
+  font-weight: 500;
+}
+
+.signature {
+  margin-top: 34px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.signature__salutation {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.22rem, 2.8vw, 1.42rem) !important;
+  color: var(--text-secondary) !important;
+}
+
+.signature__name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 4.4vw, 2.3rem) !important;
+  color: var(--text-bright) !important;
+  line-height: 1.25 !important;
+}
+
+.signature__name strong {
+  font-weight: 500;
+}
+
+.signature__heart {
+  display: inline-block;
+  font-size: 0.8em;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
+.signature__date {
+  margin-top: 14px;
+  font-size: 0.82rem !important;
+  letter-spacing: 0.16em;
+  color: var(--text-muted) !important;
+}
+
+/* ==========================================================================
+   CIERRE ESPECIAL — "Te quiero, mi niño"
+   ========================================================================== */
+
+.finale {
+  position: relative;
+  min-height: 86svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 24px calc(76px + var(--safe-bottom));
+  text-align: center;
+  overflow: hidden;
+}
+
+.finale__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  width: min(560px, 95vw);
+  height: min(560px, 95vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(134, 183, 254, 0.2) 0%, rgba(134, 183, 254, 0.05) 45%, transparent 72%);
+  opacity: 0;
+  transition: opacity 1.8s var(--ease-editorial), transform 2.2s var(--ease-editorial);
+  pointer-events: none;
+}
+
+.finale.is-active .finale__glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.finale__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.finale__constellation {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--blue-pastel);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 1.2s var(--ease-editorial) 0.2s, transform 1.2s var(--ease-editorial) 0.2s;
+}
+
+.finale.is-active .finale__constellation {
+  opacity: 0.85;
+  transform: translateY(0);
+}
+
+.finale__spark {
+  font-size: 0.75rem;
+  animation: gentleTwinkle 3.4s ease-in-out infinite;
+}
+
+.finale__spark--2 { animation-delay: 0.5s; }
+.finale__spark--3 { animation-delay: 1s; font-size: 0.95rem; }
+.finale__spark--4 { animation-delay: 1.5s; }
+.finale__spark--5 { animation-delay: 2s; }
+
+.finale__phrase {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.6rem, 9.5vw, 5.2rem);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--text-bright);
+  background: linear-gradient(180deg, #ffffff 0%, #dcebff 68%, #9ec5fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: 0;
+  transform: translateY(20px) scale(0.97);
+  filter: blur(6px);
+  transition:
+    opacity 1.6s var(--ease-editorial) 0.45s,
+    transform 1.6s var(--ease-editorial) 0.45s,
+    filter 1.6s var(--ease-editorial) 0.45s;
+}
+
+.finale.is-active .finale__phrase {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+.finale__line {
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(169, 206, 255, 0.7), transparent);
+  transition: width 1.4s var(--ease-editorial) 0.9s;
+}
+
+.finale.is-active .finale__line {
+  width: 140px;
+}
+
+.finale__actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 1.1s var(--ease-editorial) 1.25s, transform 1.1s var(--ease-editorial) 1.25s;
+}
+
+.finale.is-active .finale__actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.finale-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: rgba(134, 183, 254, 0.1);
+  color: var(--blue-ice);
+  font-size: 0.84rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s var(--ease-editorial);
+}
+
+.finale-btn:hover {
+  background: rgba(134, 183, 254, 0.18);
+  border-color: rgba(216, 236, 255, 0.55);
+  transform: translateY(-1px);
+}
+
+.finale-btn--ghost {
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.finale-btn--ghost:hover {
+  color: var(--text-bright);
+}
+
+/* ==========================================================================
+   Animación progresiva al hacer scroll (Reveal)
+   ========================================================================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.95s var(--ease-editorial),
+    transform 0.95s var(--ease-editorial);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Responsive — Optimización especial para móviles y iPhone
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .top-bar {
+    width: calc(100% - 20px);
+    padding: 8px 10px 8px 14px;
+    gap: 8px;
+  }
+
+  .brand-mark__text {
+    font-size: 0.98rem;
+  }
+
+  .chapter-indicator {
+    display: none;
+  }
+
+  .audio-btn,
+  .index-btn {
+    padding: 6px 11px;
+    font-size: 0.74rem;
+  }
+
+  .index-btn__label {
+    display: none;
+  }
+
+  .chapter {
+    padding: 64px 22px;
+  }
+
+  .stanza {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .horizon-flow {
+    padding-left: 26px;
+    gap: 36px;
+  }
+
+  .horizon-item__node {
+    left: -26px;
+  }
+
+  .whisper-trigger {
+    padding: 20px 20px;
+  }
+
+  .whisper-trigger--featured {
+    padding: 24px 20px;
+  }
+
+  .promises-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .promise-btn {
+    padding: 18px 8px;
+    gap: 12px;
+  }
+
+  .signature {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* Accesibilidad: reducir movimiento si el usuario lo prefiere */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cover-animate,
+  .reveal,
+  .finale__constellation,
+  .finale__phrase,
+  .finale__line,
+  .finale__actions {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .finale__line {
+    width: 140px !important;
+  }
+
+  .distance-arc-pulse,
+  .star-halo,
+  .audio-btn__bars span,
+  .whisper-trigger__star,
+  .finale__spark {
+    animation: none !important;
+  }
+}
